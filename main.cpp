@@ -1,130 +1,75 @@
+
+
 #include <iostream>
-#include <fstream>
 #include <string>
-#include <cctype>
 
 using namespace std;
 
-bool checkKeyword(string word) {
-    string list[] = {"int", "float", "double", "char", "bool", "string", "void",
-                     "if", "else", "while", "for", "return", "main", "cout", "cin", "include"};
-    for (int i = 0; i < 16; i++) {
-        if (word == list[i]) return true;
-    }
-    return false;
-}
 
-bool checkOperator(string op) {
-    string ops[] = {"+", "-", "*", "/", "=", "==", "<", ">", "<=", ">=",
-                    "++", "--", "!=", "<<", ">>", "&&", "||"};
-    for (int i = 0; i < 17; i++) {
-        if (op == ops[i]) return true;
+bool simulateDFA(string input) {
+    int currentState = 0;
+
+    if (input.length() == 0) {
+        return true;
     }
-    return false;
+
+    for (char symbol : input) {
+        if (symbol != 'a' && symbol != 'b') {
+            return false;
+        }
+
+        switch (currentState) {
+            case 0:
+                currentState = (symbol == 'a') ? 1 : 2;
+                break;
+            case 1:
+                currentState = (symbol == 'a') ? 3 : 4;
+                break;
+            case 2:
+                currentState = (symbol == 'a') ? 5 : 6;
+                break;
+            case 3:
+                currentState = (symbol == 'a') ? 3 : 4;
+                break;
+            case 4:
+                currentState = (symbol == 'a') ? 5 : 6;
+                break;
+            case 5:
+                currentState = (symbol == 'a') ? 7 : 8;
+                break;
+            case 6:
+                currentState = (symbol == 'a') ? 5 : 6;
+                break;
+            case 7:
+                currentState = (symbol == 'a') ? 7 : 8;
+                break;
+            case 8:
+                currentState = (symbol == 'a') ? 7 : 8;
+                break;
+        }
+    }
+
+    return (currentState == 0 || currentState == 4 || currentState == 6 || currentState == 8);
 }
 
 int main() {
-    string filename = "Basic Programme.txt";
-    string line;
+    string input;
+    cout << "--- DFA (ab* + [a*(bb*)* + ab]+) ---" << endl;
+    cout << "Press Enter on an empty line to test the null string." << endl;
+    cout << "Type 'exit' to stop." << endl;
 
-    // --- Part 1: Simple File Read ---
-    cout << "Question 1: File Read Output" << endl;
-    ifstream fin(filename);
-    if (!fin) {
-        cout << "File error! Make sure 'Basic Programme.txt' exists in the same folder." << endl;
-        return 0;
-    }
-    while (getline(fin, line)) {
-        cout << line << endl;
-    }
-    fin.close();
+    while (true) {
+        cout << "\nEnter string: ";
+        getline(cin, input);
 
-    // --- Part 2: Token Identification ---
-    cout << "\nQuestion 2: Token Identification" << endl;
-    ifstream f2(filename);
-    int row = 1;
+        if (input == "exit") break;
 
-    while (getline(f2, line)) {
-        cout << "\nLine " << row << ": " << line << endl;
-
-        for (int i = 0; i < line.length(); i++) {
-            char ch = line[i];
-
-            if (isspace(ch)) {
-                continue;
-            }
-
-            // Identifiers and Keywords
-            if (isalpha(ch) || ch == '_') {
-                string s = "";
-                while (i < line.length() && (isalnum(line[i]) || line[i] == '_')) {
-                    s += line[i];
-                    i++;
-                }
-                i--;
-
-                if (checkKeyword(s)) {
-                    cout << "  " << s << " ---> Keyword" << endl;
-                } else if (s == "true" || s == "false") {
-                    cout << "  " << s << " ---> Constant (Boolean)" << endl;
-                } else {
-                    cout << "  " << s << " ---> Identifier" << endl;
-                }
-            }
-
-            // Numeric Constants
-            else if (isdigit(ch)) {
-                string val = "";
-                while (i < line.length() && (isdigit(line[i]) || line[i] == '.')) {
-                    val += line[i];
-                    i++;
-                }
-                i--;
-                cout << "  " << val << " ---> Constant (Numeric)" << endl;
-            }
-
-            // String Constants
-            else if (ch == '"') {
-                string str = "\"";
-                i++;
-                while (i < line.length() && line[i] != '"') {
-                    str += line[i];
-                    i++;
-                }
-                str += "\"";
-                cout << "  " << str << " ---> Constant (String)" << endl;
-            }
-
-            // Operators and Symbols
-            else {
-                string temp = "";
-                temp += ch;
-
-                if (i + 1 < line.length()) {
-                    string pair = temp + line[i+1];
-                    if (checkOperator(pair)) {
-                        cout << "  " << pair << " ---> Operator" << endl;
-                        i++;
-                        continue;
-                    }
-                }
-
-                if (checkOperator(temp)) {
-                    cout << "  " << temp << " ---> Operator" << endl;
-                }
-                else {
-                    // Punctuations
-                    string symbols = "(){}[];,#:.";
-                    for(int j=0; j<symbols.length(); j++) {
-                        if(ch == symbols[j]) {
-                            cout << "  " << ch << " ---> Punctuation" << endl;
-                        }
-                    }
-                }
-            }
+        if (simulateDFA(input)) {
+            cout << "Result: ACCEPTED" << endl;
+        } else {
+            cout << "Result: REJECTED" << endl;
         }
-        row++;
     }
-    f2.close();
+
     return 0;
 }
