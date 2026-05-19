@@ -1,0 +1,24 @@
+#include <iostream>
+using namespace std;
+
+/* * Project: Token Verification Code
+ * Auth: Tanvir Hosen Nishat
+ * ID: 23-51941-2 | Sec: S
+ */
+
+int main() {
+
+    int count = 10;
+    float rate = 5.75;
+    char section = 'S';
+    bool isCompleted = true;
+
+    if (count >= 10 && isCompleted == true) {
+        rate += 1.50;
+        cout << "Processing data for Tanvir..." << endl;
+    } else {
+        count--;
+    }
+
+    return 0;
+}

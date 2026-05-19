@@ -1,0 +1,7 @@
+# depslib dependency file v1.0
+1779206971 source:c:\users\tanvirhosennishat\downloads\tokenization (mid lab task)\main.cpp
+	<iostream>
+	<fstream>
+	<string>
+	<cctype>
+
